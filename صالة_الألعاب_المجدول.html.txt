@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صالة الألعاب المجدول</title>
+<style>
+body {font-family: Arial, sans-serif; background: #f2f2f2; padding: 20px;}
+h1 {text-align: center; color: #0055a5;}
+.table-container {max-width: 800px; margin: auto;}
+table {width: 100%; border-collapse: collapse; background: #fff;}
+th, td {border: 1px solid #ccc; padding: 10px; text-align: center;}
+th {background: #0055a5; color: #fff;}
+button {padding: 5px 10px; margin: 2px;}
+.green {background-color: #28a745; color: #fff; border: none;}
+.red {background-color: #dc3545; color: #fff; border: none;}
+.orange {background-color: #fd7e14; color: #fff; border: none;}
+.info-box {display: flex; justify-content: space-around; margin: 20px 0;}
+.info-box div {padding: 10px 20px; background: #fff; border: 1px solid #ccc;}
+</style>
+</head>
+<body>
+<h1>صالة الألعاب المجدول</h1>
+<div class="info-box">
+<div>دخل اليوم: <span id="income">0</span> ليرة</div>
+<div>عدد الجلسات: <span id="sessions">0</span></div>
+<div>مشروبات/مأكولات: <span id="food">0</span> ليرة</div>
+<div>الجلسات المستمرة: <span id="active">0</span></div>
+</div>
+<div class="table-container">
+<table id="devices">
+<tr><th>الجهاز</th><th>الوقت</th><th>السعر</th><th>أزرار</th></tr>
+</table>
+<button class="orange" onclick="addFood()">إضافة مشروب / مأكولات</button>
+<button class="red" onclick="resetIncome()">تصفير دخل اليوم</button>
+</div>
+<script>
+const devices = ['PS1','PS2','PS3','PC1','PC2','PC3','PC4','PC5','PC6','PC7','PC8'];
+const prices = {PS1:5000, PS2:5000, PS3:8000, PS4:10000, PC:6000, food:5000};
+let income = 0;
+let foodIncome = 0;
+let activeSessions = 0;
+let totalSessions = 0;function formatTime(ms){ let s = Math.floor(ms/1000); let m = Math.floor(s/60); s%=60; let h = Math.floor(m/60); m%=60; return ${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}; }
+
+const table = document.getElementById('devices'); const timers = {}; const sessionData = {};
+
+devices.forEach(dev=>{ let row = table.insertRow(); let cellDev = row.insertCell(); cellDev.textContent=dev; let cellTime = row.insertCell(); cellTime.textContent='00:00:00'; let cellPrice = row.insertCell(); cellPrice.textContent='0'; let cellButtons = row.insertCell();
+
+let startBtn = document.createElement('button');
+startBtn.textContent='ابدأ الجلسة'; startBtn.className='green';
+startBtn.onclick = ()=>startSession(dev, cellTime, cellPrice);
+cellButtons.appendChild(startBtn);
+
+let endBtn = document.createElement('button');
+endBtn.textContent='إنهاء الجلسة'; endBtn.className='red';
+endBtn.onclick = ()=>endSession(dev, cellTime, cellPrice);
+cellButtons.appendChild(endBtn);
+
+timers[dev]=null;
+sessionData[dev]={start:null, price:0};
+
+});
+
+function startSession(dev, cellTime, cellPrice){ if(timers[dev]) return; sessionData[dev].start = Date.now(); activeSessions++; document.getElementById('active').textContent = activeSessions; timers[dev] = setInterval(()=>{ let elapsed = Date.now()-sessionData[dev].start; cellTime.textContent=formatTime(elapsed); // حساب السعر بدقة حسب الوقت let pricePerHour = dev.startsWith('PS') ? prices[dev] : prices['PC']; let hours = elapsed/3600000; let totalPrice = Math.ceil(hours*pricePerHour/500)*500; // تقريب لأقرب 500 ليرة لأعلى cellPrice.textContent=totalPrice; },1000); }
+
+function endSession(dev, cellTime, cellPrice){ if(!timers[dev]) return; clearInterval(timers[dev]); timers[dev]=null; let finalPrice = parseInt(cellPrice.textContent); income+=finalPrice; totalSessions++; activeSessions--; document.getElementById('income').textContent = income; document.getElementById('sessions').textContent = totalSessions; document.getElementById('active').textContent = activeSessions; cellTime.textContent='00:00:00'; cellPrice.textContent='0'; }
+
+function addFood(){ let val = prices.food; foodIncome += val; income+=val; document.getElementById('food').textContent = foodIncome; document.getElementById('income').textContent = income; }
+
+function resetIncome(){ income=0; foodIncome=0; totalSessions=0; activeSessions=0; document.getElementById('income').textContent=0; document.getElementById('food').textContent=0; document.getElementById('sessions').textContent=0; document.getElementById('active').textContent=0; } </script>
+
+</body>
+</html>
